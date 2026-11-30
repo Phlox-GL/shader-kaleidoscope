@@ -390,7 +390,7 @@
           :schema $ quote respo.dom/DomElement
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
-            if (nil? build-errors)
+            if (js-nullish? build-errors)
               do (clear-phlox-caches!) (remove-watch! *store :change)
                 add-watch! *store :change $ fn (store prev) (render-app!)
                 render-app!
@@ -515,7 +515,7 @@
                   _ $ do (eprintln "|Unknown rendering operation" raw) &unit
             , &unit
           :examples $ []
-          :schema $ quote $ Fn Input (-> Unit) (:generics Input) (:features :io :state)
+          :schema $ quote $ Fn Input (-> Unit) (:generics Input) (:features :io :state) (:open :decode)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.store
           :require
