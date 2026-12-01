@@ -268,7 +268,7 @@
                           event $ :event e
                         let
                             file $ ffi-event-file event
-                            reader $ unsafe-coerce (new js/FileReader) FileReaderHost
+                            reader $ js-cast (new js/FileReader) 'FileReaderHost
                           set! (.-onload reader)
                             fn (e)
                               hint-fn $ Fn JsObject (-> Unit) (:features :js-ffi) (:async)
