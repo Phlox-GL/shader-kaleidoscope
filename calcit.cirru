@@ -51,7 +51,7 @@
                   :draw-mode :triangles
                   :uniforms $ js-object
                     :n $ :n state
-                    :shift $ js-array
+                    :shift $ calcit.js/js-array
                       * 0.01 $ .unwrap-or (nth shift 0) 0
                       * 0.01 $ .unwrap-or (nth shift 1) 0
                     :colorTexture $ .!from PIXI/Texture $ if
@@ -268,18 +268,18 @@
                           event $ :event e
                         let
                             file $ ffi-event-file event
-                            reader $ js-cast (new js/FileReader) 'FileReaderHost
-                          set! (.-onload reader)
+                            reader $ js-cast (calcit.js/new js/FileReader) 'FileReaderHost
+                          calcit.js/set! (.-onload reader)
                             fn (e)
                               hint-fn $ Fn JsObject (-> Unit) (:features :js-ffi) (:async)
                               browser/image-src! file-image $ ffi-event-result e
                               match
-                                js-await $ browser/image-decode! file-image
+                                calcit.js/js-await $ browser/image-decode! file-image
                                 (:ok _)
                                   d! $ app.schema/UiOp :touch
                                 (:err error) (js/console.error |Failed-to-decode-image error)
                               , &unit
-                          set! (.-onerror reader)
+                          calcit.js/set! (.-onerror reader)
                             fn (e) (js/console.error "|Failed to load image" e) &unit
                           .!readAsDataURL reader file
                       , &unit
@@ -368,12 +368,12 @@
           :schema $ quote $ Fn (-> respo.dom/DomElement) (:features :js-ffi)
         'load-font! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn load-font! ()
-            phlox.core/ffi-load-font $ new FontFaceObserver "|Josefin Sans"
+            phlox.core/ffi-load-font $ calcit.js/new FontFaceObserver "|Josefin Sans"
           :examples $ []
           :schema $ quote $ Fn (-> phlox.core/PromiseHost) (:features :js-ffi)
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! () (; js/console.log PIXI)
-            if dev? $ load-console-formatter!
+            if dev? $ calcit.js/load-console-formatter!
             -> (load-font!)
               phlox.core/ffi-then $ fn (event) (render-app!)
                 js/setTimeout
