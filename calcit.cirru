@@ -20,7 +20,7 @@
                   Map respo.schema/CoordKey app.schema/RenderControlNode
                 :sketch store
           :examples $ []
-          :schema $ quote $ Fn app.schema/Store (-> phlox.schema/PhloxElement) (:features :state)
+          :schema $ quote $ Fn app.schema/Store (-> phlox.schema/PhloxElement) (:features :io :js-ffi :state)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.comp.container
           :require
@@ -49,148 +49,89 @@
                     :vertex-source $ inline-shader |kaleidoscope.vert
                     :fragment-source $ inline-shader |kaleidoscope.frag
                   :draw-mode :triangles
-                  :uniforms $ js-object
-                    :n $ :n state
-                    :shift $ calcit.js/js-array
-                      * 0.01 $ .unwrap-or (nth shift 0) 0
-                      * 0.01 $ .unwrap-or (nth shift 1) 0
-                    :colorTexture $ .!from PIXI/Texture $ if
-                      = | $ file-image-src
-                      , |https://cdn.tiye.me/logo/tiye.jpg file-image
-                    ; :color2Texture $ .!from PIXI/Texture |https://cdn.tiye.me/logo/tiye.jpg
-                    :scale $ :scale state
-                    :parts $ :parts state
-                    :radius $ :radius state
-                    :regress $ :regress state
-                    :spin $ :spin state
-                    :moveX $ :move-x state
-                    :shapeSpin $ :shape-spin state
-                    :skip $ :skip state
+                  :uniforms $ js-cast
+                    js-object
+                      :n $ :n state
+                      :shift $ calcit.js/js-array
+                        * 0.01 $ .unwrap-or (nth shift 0) 0
+                        * 0.01 $ .unwrap-or (nth shift 1) 0
+                      :colorTexture $ if
+                        = | $ file-image-src
+                        .!from PIXI/Texture |https://cdn.tiye.me/logo/tiye.jpg
+                        .!from PIXI/Texture file-image
+                      ; :color2Texture $ .!from PIXI/Texture |https://cdn.tiye.me/logo/tiye.jpg
+                      :scale $ :scale state
+                      :parts $ :parts state
+                      :radius $ :radius state
+                      :regress $ :regress state
+                      :spin $ :spin state
+                      :moveX $ :move-x state
+                      :shapeSpin $ :shape-spin state
+                      :skip $ :skip state
+                    quote phlox.schema/PhloxHostObject
                 group
                   {} $ :position $ [] 520 0
                   comp-spin-slider (>> states :parts)
                     {} (:label |Parts) (:unit 0.08) (:min 1.9) (:max 12)
                       :position $ [] 80 -240
-                      ; :fill $ hslx 50 90 70
-                      ; :color $ hslx 200 90 30
                       :value $ :parts state
                       :fraction 3
-                      :on-change $ fn (value d!)
-                        hint-fn $ Fn Number
-                          Fn app.schema/SketchOp $ -> Unit
-                          -> Unit
-                        d! $ app.schema/SketchOp :set-sketch $ &struct:assoc state :parts value
-                        , &unit
+                      :on-change $ on-sketch-number $ fn (value) (&struct:assoc state :parts value)
                   comp-slider (>> states :scale)
                     {} (:title |scale) (:unit 0.01) (:min 0.2) (:max 5.0)
                       :position $ [] 0 -160
                       :fill $ hslx 50 90 70
                       :color $ hslx 200 90 30
                       :value $ :scale state
-                      :on-change $ fn (value d!)
-                        hint-fn $ Fn Number
-                          Fn app.schema/SketchOp $ -> Unit
-                          -> Unit
-                        d! $ app.schema/SketchOp :set-sketch $ &struct:assoc state :scale value
-                        , &unit
+                      :on-change $ on-sketch-number $ fn (value) (&struct:assoc state :scale value)
                   comp-slider (>> states :radius)
                     {} (:title |radius) (:unit 0.01) (:min 0.02) (:max 2)
                       :position $ [] 0 -100
                       :fill $ hslx 50 90 70
                       :color $ hslx 200 90 30
                       :value $ :radius state
-                      :on-change $ fn (value d!)
-                        hint-fn $ Fn Number
-                          Fn app.schema/SketchOp $ -> Unit
-                          -> Unit
-                        d! $ app.schema/SketchOp :set-sketch $ &struct:assoc state :radius value
-                        , &unit
+                      :on-change $ on-sketch-number $ fn (value) (&struct:assoc state :radius value)
                   comp-slider (>> states :regress)
                     {} (:title |regress) (:unit 0.01) (:min 0.2) (:max 2)
                       :position $ [] 0 -40
                       :fill $ hslx 50 90 40
                       :color $ hslx 200 60 90
                       :value $ :regress state
-                      :on-change $ fn (value d!)
-                        hint-fn $ Fn Number
-                          Fn app.schema/SketchOp $ -> Unit
-                          -> Unit
-                        d! $ app.schema/SketchOp :set-sketch $ &struct:assoc state :regress value
-                        , &unit
+                      :on-change $ on-sketch-number $ fn (value) (&struct:assoc state :regress value)
                   comp-slider (>> states :move-x)
                     {} (:title |move-x) (:unit 1)
                       :position $ [] 0 20
                       :fill $ hslx 50 90 40
                       :color $ hslx 200 60 90
                       :value $ :move-x state
-                      :on-change $ fn (value d!)
-                        hint-fn $ Fn Number
-                          Fn app.schema/SketchOp $ -> Unit
-                          -> Unit
-                        d! $ app.schema/SketchOp :set-sketch $ &struct:assoc state :move-x value
-                        , &unit
+                      :on-change $ on-sketch-number $ fn (value) (&struct:assoc state :move-x value)
                   comp-slider-point (>> states :skip)
                     {} (:title |toss) (:unit 0.001) (:min -0.2) (:max 0.2)
                       :position $ [] 0 80
                       :fill $ hslx 50 90 40
                       :color $ hslx 200 60 90
                       :value $ :skip state
-                      :on-change $ fn (value d!)
-                        hint-fn $ Fn Number
-                          Fn app.schema/SketchOp $ -> Unit
-                          -> Unit
-                        d! $ app.schema/SketchOp :set-sketch $ &struct:assoc state :skip value
-                        , &unit
+                      :on-change $ on-sketch-number $ fn (value) (&struct:assoc state :skip value)
                   comp-spin-slider (>> states :spin)
                     {} (:unit 1) (:min 0) (:fraction 1) (:label "|Texture spin")
                       :position $ :spin-position state
-                      ; :fill $ hslx 50 90 70
-                      ; :color $ hslx 200 90 30
                       :value $ :spin state
-                      :on-change $ fn (value d!)
-                        hint-fn $ Fn Number
-                          Fn app.schema/SketchOp $ -> Unit
-                          -> Unit
-                        d! $ app.schema/SketchOp :set-sketch $ &struct:assoc state :spin value
-                        , &unit
-                      :on-move $ fn (pos d!)
-                        hint-fn $ Fn (List Number)
-                          Fn app.schema/SketchOp $ -> Unit
-                          -> Unit
-                        d! $ app.schema/SketchOp :set-sketch $ &struct:assoc state :spin-position pos
-                        , &unit
+                      :on-change $ on-sketch-number $ fn (value) (&struct:assoc state :spin value)
+                      :on-move $ on-sketch-numbers $ fn (pos) (&struct:assoc state :spin-position pos)
                   comp-spin-slider (>> states :shape-spin)
                     {} (:unit 0.5) (:min 0) (:fraction 1) (:label "|Shape spin")
                       :position $ :shape-spin-position state
-                      ; :fill $ hslx 250 90 80
-                      ; :color $ hslx 200 90 30
                       :value $ :shape-spin state
-                      :on-change $ fn (value d!)
-                        hint-fn $ Fn Number
-                          Fn app.schema/SketchOp $ -> Unit
-                          -> Unit
-                        d! $ app.schema/SketchOp :set-sketch $ &struct:assoc state :shape-spin value
-                        , &unit
-                      :on-move $ fn (pos d!)
-                        hint-fn $ Fn (List Number)
-                          Fn app.schema/SketchOp $ -> Unit
-                          -> Unit
-                        d! $ app.schema/SketchOp :set-sketch $ &struct:assoc state :shape-spin-position pos
-                        , &unit
+                      :on-change $ on-sketch-number $ fn (value) (&struct:assoc state :shape-spin value)
+                      :on-move $ on-sketch-numbers $ fn (pos) (&struct:assoc state :shape-spin-position pos)
                   comp-drag-point (>> states :p3)
                     {} (:position shift) (:unit 0.5) (:radius 12)
                       :fill $ hslx 30 90 80
-                      ; :color $ hslx 0 90 100
                       :alpha 1
                       :hide-text? true
-                      :on-change $ fn (position d!)
-                        hint-fn $ Fn (List Number)
-                          Fn app.schema/SketchOp $ -> Unit
-                          -> Unit
-                        d! $ app.schema/SketchOp :set-sketch $ &struct:assoc state :shift position
-                        , &unit
+                      :on-change $ on-sketch-numbers $ fn (position) (&struct:assoc state :shift position)
           :examples $ []
-          :schema $ quote $ Fn (Map respo.schema/CoordKey app.schema/RenderControlNode) app.schema/KaleidoscopeState (-> phlox.schema/PhloxElement) (:features :js-ffi :state)
+          :schema $ quote $ Fn (Map respo.schema/CoordKey app.schema/RenderControlNode) app.schema/KaleidoscopeState (-> phlox.schema/PhloxElement) (:features :io :js-ffi :state)
         'create-file-image $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn create-file-image () (browser/image-create)
           :examples $ []
@@ -204,6 +145,32 @@
             ffi/expect-string |file-image.src $ ffi/object-field |file-image file-image |src
           :examples $ []
           :schema $ quote $ Fn (-> String) (:features :js-ffi)
+        'on-sketch-number $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn on-sketch-number (updater-fn)
+            phlox.core/on-fn $ fn (value _d!)
+              match (phlox.util/val->number value)
+                (:some n)
+                  dispatch! $ app.schema/SketchOp :set-sketch $ updater-fn n
+                (:none) &unit
+              , &unit
+          :examples $ []
+          :schema $ quote $ Fn
+            Fn Number $ -> app.schema/KaleidoscopeState
+            -> phlox.schema/PhloxEventHandler
+            :features :state
+        'on-sketch-numbers $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn on-sketch-numbers (updater-fn)
+            phlox.core/on-fn $ fn (value _d!)
+              match (phlox.util/val->numbers value)
+                (:some pos)
+                  dispatch! $ app.schema/SketchOp :set-sketch $ updater-fn pos
+                (:none) &unit
+              , &unit
+          :examples $ []
+          :schema $ quote $ Fn
+            Fn (List Number) (-> app.schema/KaleidoscopeState)
+            -> phlox.schema/PhloxEventHandler
+            :features :state
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.comp.kaleidoscope
           :require
@@ -237,6 +204,10 @@
                 respo.comp.space/space-y 120
               span $ {} (:class-name style-close) (:inner-text "|✕")
                 :on-click $ fn (e d!)
+                  hint-fn $ Fn respo.schema/RespoEvent
+                    Fn app.schema/UiOp (-> Unit) (:features :io :state)
+                    -> Unit
+                    :features :io :state
                   d! $ app.schema/UiOp :toggle-help
           :examples $ []
           :schema $ quote $ Fn (-> respo.schema/Component) (:features :state)
@@ -280,7 +251,10 @@
                                 (:err error) (js/console.error |Failed-to-decode-image error)
                               , &unit
                           calcit.js/set! (.-onerror reader)
-                            fn (e) (js/console.error "|Failed to load image" e) &unit
+                            fn (e)
+                              hint-fn $ Fn JsObject (-> Unit) (:features :js-ffi)
+                              js/console.error "|Failed to load image" e
+                              , &unit
                           .!readAsDataURL reader file
                       , &unit
                 if (:show-help? store)
@@ -317,7 +291,7 @@
               |$0:hover $ {} $ :opacity 1
               |$0:active $ {} $ :transform "|scale(1.2)"
           :examples $ []
-          :schema $ quote $ Map String (Map Tag respo.schema/CssValue)
+          :schema $ quote String
         'style-menu $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def style-menu
             {} (:position :fixed) (:bottom 40) (:border-radius |4px) (:right 8) (:width |60vw) (:height |70%)
@@ -379,6 +353,7 @@
                 js/setTimeout
                   fn () $ dispatch! $ app.schema/UiOp :touch
                   , 200
+                , &unit
             add-watch! *store :change $ fn (store prev) (render-app!)
             when mobile? (render-control!) (start-control-loop! 8 on-control-event)
             println "||App Started"
@@ -390,16 +365,19 @@
           :schema $ quote respo.dom/DomElement
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
-            if (js-nullish? build-errors)
-              do (clear-phlox-caches!) (remove-watch! *store :change)
-                add-watch! *store :change $ fn (store prev) (render-app!)
-                render-app!
-                when mobile? $ replace-control-loop! 8 on-control-event
-                hud! |ok~ |Ok
-              hud! |error build-errors
+            let
+                hud-ok $ js-cast hud! $ Fn String String (-> Unit)
+                hud-err $ js-cast hud! $ Fn String (JsNullish JsObject) (-> Unit)
+              if (js-nullish? build-errors)
+                do (clear-phlox-caches!) (remove-watch! *store :change)
+                  add-watch! *store :change $ fn (store prev) (render-app!)
+                  render-app!
+                  when mobile? $ replace-control-loop! 8 on-control-event
+                  hud-ok |ok~ |Ok
+                hud-err |error build-errors
             , &unit
           :examples $ []
-          :schema $ quote $ Fn (-> Unit) (:features :io :state)
+          :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
         'render-app! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn render-app! ()
             respo/render-with! mount-target
@@ -499,23 +477,30 @@
           :examples $ []
           :schema $ quote $ Fn schema/Op (-> Unit) (:features :state)
         'dispatch-phlox! $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn dispatch-phlox! (raw)
-            let
-                kind $ if (enum? raw) (enum-definition raw) None
-              cond
-                  = kind $ Some app.schema/SketchOp
-                  dispatch! $ decode-map-as raw 'app.schema/SketchOp
-                (= kind (Some app.schema/UiOp))
-                  dispatch! $ decode-map-as raw 'app.schema/UiOp
-                true $ match raw
-                  (:states cursor value)
+          :code $ quote $ defn dispatch-phlox! (op & data)
+            match op
+              (List cursor)
+                match (first data)
+                  (:some value)
                     dispatch! $ app.schema/UiOp :states
                       decode-map-as cursor $ List respo.schema/CoordKey
                       decode-map-as value $ Map Tag app.schema/WidgetValue
-                  _ $ do (eprintln "|Unknown rendering operation" raw) &unit
+                  (:none) &unit
+              (phlox.schema/PhloxOp pop)
+                match pop
+                  (:states cursor value)
+                    match value
+                      (:some v)
+                        dispatch! $ app.schema/UiOp :states
+                          decode-map-as cursor $ List respo.schema/CoordKey
+                          decode-map-as v $ Map Tag app.schema/WidgetValue
+                      (:none) &unit
+                  _ $ do (eprintln "|Unknown rendering operation" op) &unit
+              (Tag _)
+                do (eprintln "|Unknown rendering operation" op) &unit
             , &unit
           :examples $ []
-          :schema $ quote $ Fn Input (-> Unit) (:generics Input) (:features :io :state) (:open :decode)
+          :schema $ quote $ Fn phlox.schema/PhloxDispatchOp (& phlox.schema/PhloxPropValue) (-> Unit) (:features :io :js-ffi :state)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.store
           :require
@@ -523,8 +508,24 @@
             app.schema :as schema
             phlox.config :refer $ dev? mobile?
     'app.updater $ %{} 'FileEntry
-      :defs $ {} $ 'updater
-        %{} 'CodeEntry (:doc |)
+      :defs $ {}
+        'assoc-control-tree $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn assoc-control-tree (tree cursor data)
+            match (first cursor)
+              (:none) (assoc tree :data data)
+              (:some head)
+                let
+                    child $ match (get tree head)
+                      (:some node)
+                        match node
+                          (Map m) m
+                          _ $ {}
+                      (:none) ({})
+                  assoc tree head $ assoc-control-tree child (rest cursor) data
+          :examples $ []
+          :schema $ quote $ Fn (Map respo.schema/CoordKey app.schema/ControlNode) (List respo.schema/CoordKey) (Map Tag app.schema/WidgetValue)
+            -> $ Map respo.schema/CoordKey app.schema/ControlNode
+        'updater $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn updater (store op)
             match op
               (app.schema/SketchOp drawing)
@@ -538,9 +539,7 @@
                   (:toggle-help)
                     &struct:assoc store :show-help? $ not $ :show-help? store
                   (:states cursor data)
-                    &struct:assoc store :controls $ decode-map-as
-                      assoc-in (:controls store) (conj cursor :data) data
-                      Map respo.schema/CoordKey app.schema/ControlNode
+                    &struct:assoc store :controls $ assoc-control-tree (:controls store) cursor data
           :examples $ []
           :schema $ quote $ Fn app.schema/Store app.schema/Op (-> app.schema/Store)
           :tests $ []
