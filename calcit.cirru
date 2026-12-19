@@ -157,7 +157,7 @@
           :schema $ quote $ Fn
             Fn Number $ -> app.schema/KaleidoscopeState
             -> phlox.schema/PhloxEventHandler
-            :features :state
+            :features :io :js-ffi :state
         'on-sketch-numbers $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn on-sketch-numbers (updater-fn)
             phlox.core/on-fn $ fn (value _d!)
@@ -170,7 +170,7 @@
           :schema $ quote $ Fn
             Fn (List Number) (-> app.schema/KaleidoscopeState)
             -> phlox.schema/PhloxEventHandler
-            :features :state
+            :features :io :js-ffi :state
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.comp.kaleidoscope
           :require
@@ -204,7 +204,7 @@
                 respo.comp.space/space-y 120
               span $ {} (:class-name style-close) (:inner-text "|✕")
                 :on-click $ fn (e d!)
-                  hint-fn $ Fn respo.schema/RespoEvent
+                  fn-type $ Fn respo.schema/RespoEvent
                     Fn app.schema/UiOp (-> Unit) (:features :io :state)
                     -> Unit
                     :features :io :state
@@ -220,18 +220,18 @@
                 div ({})
                   button $ {} (:inner-text "|Usages(用法)") (:style ui/button)
                     :on-click $ fn (e d!)
-                      hint-fn $ Fn respo.schema/RespoEvent
+                      fn-type $ Fn respo.schema/RespoEvent
                         Fn app.schema/UiOp $ -> Unit
                         -> Unit
                         :features :js-ffi
                       d! $ app.schema/UiOp :toggle-help
                       , &unit
-                respo.comp.space/space-y 6
+                div ({}) (respo.comp.space/space-y 6)
                 div ({})
                   input $ {} (:type |file)
                     :accept "|image/apng, image/avif, image/gif, image/jpeg, image/png, image/svg+xml, image/webp"
                     :on-change $ fn (e d!)
-                      hint-fn $ Fn respo.schema/RespoEvent
+                      fn-type $ Fn respo.schema/RespoEvent
                         Fn app.schema/UiOp $ -> Unit
                         -> Unit
                         :features :js-ffi
@@ -242,7 +242,7 @@
                             reader $ js-cast (calcit.js/new js/FileReader) 'FileReaderHost
                           calcit.js/set! (.-onload reader)
                             fn (e)
-                              hint-fn $ Fn JsObject (-> Unit) (:features :js-ffi) (:async)
+                              fn-type $ Fn JsObject (-> Unit) (:features :js-ffi) (:async)
                               browser/image-src! file-image $ ffi-event-result e
                               match
                                 calcit.js/js-await $ browser/image-decode! file-image
@@ -252,14 +252,14 @@
                               , &unit
                           calcit.js/set! (.-onerror reader)
                             fn (e)
-                              hint-fn $ Fn JsObject (-> Unit) (:features :js-ffi)
+                              fn-type $ Fn JsObject (-> Unit) (:features :js-ffi)
                               js/console.error "|Failed to load image" e
                               , &unit
                           .!readAsDataURL reader file
                       , &unit
                 if (:show-help? store)
-                  Some $ comp-help-menu
-                  , None
+                  div ({}) (comp-help-menu)
+                  div $ {}
           :examples $ []
           :schema $ quote $ Fn app.schema/Store (-> respo.schema/Component) (:features :js-ffi :state)
         'ffi-event-file $ %{} 'CodeEntry (:doc |)
@@ -279,11 +279,12 @@
           :schema $ quote $ Fn JsObject (-> String) (:features :js-ffi)
         'inline-file $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defmacro inline-file (path)
-            read-file $ str path
+            let
+                p $ str path
+              quasiquote $ include-text ~p
           :examples $ []
-          :schema $ quote $ Macro (Expr String)
+          :schema $ quote $ Macro Syntax
             -> $ Expr String
-            :capabilities :fs-read
         'style-close $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defstyle style-close
             {}
@@ -319,12 +320,13 @@
     'app.config $ %{} 'FileEntry
       :defs $ {}
         'inline-shader $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defmacro inline-shader (name)
-            read-file $ str |shaders/ name
+          :code $ quote $ defmacro inline-shader (file)
+            let
+                p $ str |shaders/ file
+              quasiquote $ include-text ~p
           :examples $ []
-          :schema $ quote $ Macro (Expr String)
+          :schema $ quote $ Macro Syntax
             -> $ Expr String
-            :capabilities :fs-read
         'site $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def site
             {} (:dev-ui |http://localhost:8100/main.css) (:release-ui |http://cdn.tiye.me/favored-fonts/main.css) (:cdn-url |http://cdn.tiye.me/phlox/) (:title |Phlox) (:icon |http://cdn.tiye.me/logo/quamolit.png) (:storage-key |phlox)
@@ -346,15 +348,15 @@
           :examples $ []
           :schema $ quote $ Fn (-> phlox.core/PromiseHost) (:features :js-ffi)
         'main! $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn main! () (; js/console.log PIXI)
+          :code $ quote $ defn main! ()
             if dev? $ calcit.js/load-console-formatter!
+            set-on-change! render-app!
             -> (load-font!)
               phlox.core/ffi-then $ fn (event) (render-app!)
                 js/setTimeout
                   fn () $ dispatch! $ app.schema/UiOp :touch
                   , 200
                 , &unit
-            add-watch! *store :change $ fn (store prev) (render-app!)
             when mobile? (render-control!) (start-control-loop! 8 on-control-event)
             println "||App Started"
           :examples $ []
@@ -369,9 +371,7 @@
                 hud-ok $ js-cast hud! $ Fn String String (-> Unit)
                 hud-err $ js-cast hud! $ Fn String (JsNullish JsObject) (-> Unit)
               if (js-nullish? build-errors)
-                do (clear-phlox-caches!) (remove-watch! *store :change)
-                  add-watch! *store :change $ fn (store prev) (render-app!)
-                  render-app!
+                do (clear-phlox-caches!) (set-on-change! render-app!) (render-app!)
                   when mobile? $ replace-control-loop! 8 on-control-event
                   hud-ok |ok~ |Ok
                 hud-err |error build-errors
@@ -383,7 +383,7 @@
             respo/render-with! mount-target
               fn () $ comp-navbar @*store
               fn (op)
-                hint-fn $ Fn schema/UiOp $ -> Unit
+                fn-type $ Fn schema/UiOp $ -> Unit
                 dispatch! op
             render! (comp-container @*store) app.store/dispatch-phlox! $ {}
           :examples $ []
@@ -400,7 +400,7 @@
             |./calcit.build-errors :default build-errors
             |bottom-tip :default hud!
             touch-control.core :refer $ render-control! start-control-loop! replace-control-loop!
-            app.store :refer $ *store dispatch!
+            app.store :refer $ *store dispatch! set-on-change!
             respo.core :as respo
             app.comp.navbar :refer $ comp-navbar
             respo.ffi.browser :as dom
@@ -466,6 +466,11 @@
         :code $ quote $ ns app.schema
     'app.store $ %{} 'FileEntry
       :defs $ {}
+        '*on-change $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defref *on-change None
+          :examples $ []
+          :schema $ quote $ Ref
+            Option $ Fn (-> Unit) (:features :io :js-ffi :state)
         '*store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *store schema/store
           :examples $ []
@@ -473,34 +478,35 @@
         'dispatch! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn dispatch! (op)
             reset! *store $ updater @*store op
+            match @*on-change
+              (:some cb) (cb)
+              (:none) &unit
             , &unit
           :examples $ []
-          :schema $ quote $ Fn schema/Op (-> Unit) (:features :state)
+          :schema $ quote $ Fn schema/Op (-> Unit) (:features :io :js-ffi :state)
         'dispatch-phlox! $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn dispatch-phlox! (op & data)
+          :code $ quote $ defn dispatch-phlox! (op)
             match op
-              (List cursor)
-                match (first data)
-                  (:some value)
+              (:states cursor value)
+                match value
+                  (:some v)
                     dispatch! $ app.schema/UiOp :states
                       decode-map-as cursor $ List respo.schema/CoordKey
-                      decode-map-as value $ Map Tag app.schema/WidgetValue
+                      decode-map-as v $ Map Tag app.schema/WidgetValue
                   (:none) &unit
-              (phlox.schema/PhloxOp pop)
-                match pop
-                  (:states cursor value)
-                    match value
-                      (:some v)
-                        dispatch! $ app.schema/UiOp :states
-                          decode-map-as cursor $ List respo.schema/CoordKey
-                          decode-map-as v $ Map Tag app.schema/WidgetValue
-                      (:none) &unit
-                  _ $ do (eprintln "|Unknown rendering operation" op) &unit
-              (Tag _)
-                do (eprintln "|Unknown rendering operation" op) &unit
+              _ $ do (eprintln "|Unknown rendering operation" op) &unit
             , &unit
           :examples $ []
-          :schema $ quote $ Fn phlox.schema/PhloxDispatchOp (& phlox.schema/PhloxPropValue) (-> Unit) (:features :io :js-ffi :state)
+          :schema $ quote $ Fn phlox.schema/PhloxOp (-> Unit) (:features :io :js-ffi :state)
+        'set-on-change! $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn set-on-change! (cb)
+            reset! *on-change $ Some cb
+            , &unit
+          :examples $ []
+          :schema $ quote $ Fn
+            Fn (-> Unit) (:features :io :js-ffi :state)
+            -> Unit
+            :features :state
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.store
           :require
