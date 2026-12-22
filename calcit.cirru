@@ -3,14 +3,13 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |app
   :entries $ {} $ :default
-    {} (:description |) (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
-      :feature-policy $ {}
+    {} (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
       :modules $ [] |respo.calcit/ |respo-ui.calcit/ |phlox/ |touch-control/ |respo-markdown.calcit/ |js-ffi/
       :type-slots $ {} $ :dispatch-op 'app.schema/UiOp
   :files $ {}
     'app.comp.container $ %{} 'FileEntry
       :defs $ {} $ 'comp-container
-        %{} 'CodeEntry (:doc |)
+        %{} 'CodeEntry
           :code $ quote $ defn comp-container (store)
             container
               {} $ :position $ [] -200 -100
@@ -19,19 +18,17 @@
                   >> (:controls store) :kaleidoscope
                   Map respo.schema/CoordKey app.schema/RenderControlNode
                 :sketch store
-          :examples $ []
           :schema $ quote $ Fn app.schema/Store (-> phlox.schema/PhloxElement) (:features :io :js-ffi :state)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.comp.container
-          :require
-            phlox.core :refer $ g hslx rect circle text container graphics create-list >>
-            phlox.comp.button :refer $ comp-button
-            phlox.comp.drag-point :refer $ comp-drag-point
-            respo-ui.core :as ui
-            app.comp.kaleidoscope :refer $ comp-kaleidoscope
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.comp.container $ :require
+          phlox.core :refer $ g hslx rect circle text container graphics create-list >>
+          phlox.comp.button :refer $ comp-button
+          phlox.comp.drag-point :refer $ comp-drag-point
+          respo-ui.core :as ui
+          app.comp.kaleidoscope :refer $ comp-kaleidoscope
     'app.comp.kaleidoscope $ %{} 'FileEntry
       :defs $ {}
-        'comp-kaleidoscope $ %{} 'CodeEntry (:doc |)
+        'comp-kaleidoscope $ %{} 'CodeEntry
           :code $ quote $ defn comp-kaleidoscope (states state)
             let
                 shift $ :shift state
@@ -130,22 +127,18 @@
                       :alpha 1
                       :hide-text? true
                       :on-change $ on-sketch-numbers $ fn (position) (&struct:assoc state :shift position)
-          :examples $ []
           :schema $ quote $ Fn (Map respo.schema/CoordKey app.schema/RenderControlNode) app.schema/KaleidoscopeState (-> phlox.schema/PhloxElement) (:features :io :js-ffi :state)
-        'create-file-image $ %{} 'CodeEntry (:doc |)
+        'create-file-image $ %{} 'CodeEntry
           :code $ quote $ defn create-file-image () (browser/image-create)
-          :examples $ []
           :schema $ quote $ Fn (-> browser/ImageHost) (:features :js-ffi)
-        'file-image $ %{} 'CodeEntry (:doc |)
+        'file-image $ %{} 'CodeEntry
           :code $ quote $ def file-image (create-file-image)
-          :examples $ []
           :schema $ quote browser/ImageHost
-        'file-image-src $ %{} 'CodeEntry (:doc |)
+        'file-image-src $ %{} 'CodeEntry
           :code $ quote $ defn file-image-src ()
             ffi/expect-string |file-image.src $ ffi/object-field |file-image file-image |src
-          :examples $ []
           :schema $ quote $ Fn (-> String) (:features :js-ffi)
-        'on-sketch-number $ %{} 'CodeEntry (:doc |)
+        'on-sketch-number $ %{} 'CodeEntry
           :code $ quote $ defn on-sketch-number (updater-fn)
             phlox.core/on-fn $ fn (value _d!)
               match (phlox.util/val->number value)
@@ -153,12 +146,11 @@
                   dispatch! $ app.schema/SketchOp :set-sketch $ updater-fn n
                 (:none) &unit
               , &unit
-          :examples $ []
           :schema $ quote $ Fn
             Fn Number $ -> app.schema/KaleidoscopeState
             -> phlox.schema/PhloxEventHandler
             :features :io :js-ffi :state
-        'on-sketch-numbers $ %{} 'CodeEntry (:doc |)
+        'on-sketch-numbers $ %{} 'CodeEntry
           :code $ quote $ defn on-sketch-numbers (updater-fn)
             phlox.core/on-fn $ fn (value _d!)
               match (phlox.util/val->numbers value)
@@ -166,35 +158,32 @@
                   dispatch! $ app.schema/SketchOp :set-sketch $ updater-fn pos
                 (:none) &unit
               , &unit
-          :examples $ []
           :schema $ quote $ Fn
             Fn (List Number) (-> app.schema/KaleidoscopeState)
             -> phlox.schema/PhloxEventHandler
             :features :io :js-ffi :state
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.comp.kaleidoscope
-          :require
-            phlox.core :refer $ g hslx rect circle text container graphics create-list >> mesh group
-            phlox.comp.button :refer $ comp-button
-            phlox.comp.drag-point :refer $ comp-drag-point
-            phlox.comp.slider :refer $ comp-slider comp-spin-slider comp-slider-point
-            respo-ui.core :as ui
-            app.config :refer $ inline-shader
-            app.store :refer $ dispatch!
-            |pixi.js :as PIXI
-            js-ffi.contract :as ffi
-            js-ffi.browser :as browser
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.comp.kaleidoscope $ :require
+          phlox.core :refer $ g hslx rect circle text container graphics create-list >> mesh group
+          phlox.comp.button :refer $ comp-button
+          phlox.comp.drag-point :refer $ comp-drag-point
+          phlox.comp.slider :refer $ comp-slider comp-spin-slider comp-slider-point
+          respo-ui.core :as ui
+          app.config :refer $ inline-shader
+          app.store :refer $ dispatch!
+          |pixi.js :as PIXI
+          js-ffi.contract :as ffi
+          js-ffi.browser :as browser
     'app.comp.navbar $ %{} 'FileEntry
       :defs $ {}
-        'FileReaderHost $ %{} 'CodeEntry (:doc |)
+        'FileReaderHost $ %{} 'CodeEntry
           :code $ quote $ deftrait FileReaderHost
             :onload $ JsNullish $ Fn JsObject (-> Unit) (:async)
             :onerror $ JsNullish $ Fn JsObject (-> Unit)
             .readAsDataURL $ Fn FileReaderHost JsObject $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'comp-help-menu $ %{} 'CodeEntry (:doc |)
+        'comp-help-menu $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-help-menu ()
             div
               {} $ :style style-menu
@@ -209,9 +198,8 @@
                     -> Unit
                     :features :io :state
                   d! $ app.schema/UiOp :toggle-help
-          :examples $ []
           :schema $ quote $ Fn (-> respo.schema/Component) (:features :state)
-        'comp-navbar $ %{} 'CodeEntry (:doc |)
+        'comp-navbar $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-navbar (store)
             div
               {} $ :style style-navbar
@@ -260,94 +248,81 @@
                 if (:show-help? store)
                   div ({}) (comp-help-menu)
                   div $ {}
-          :examples $ []
           :schema $ quote $ Fn app.schema/Store (-> respo.schema/Component) (:features :js-ffi :state)
-        'ffi-event-file $ %{} 'CodeEntry (:doc |)
+        'ffi-event-file $ %{} 'CodeEntry
           :code $ quote $ defn ffi-event-file (event)
             let
                 target $ ffi/expect-object |event.target $ ffi/object-field |event event |target
                 files $ ffi/expect-object |event.target.files $ ffi/object-field |event.target target |files
               ffi/expect-object |event.target.files.0 $ ffi/object-field |event.target.files files |0
-          :examples $ []
           :schema $ quote $ Fn respo.dom/DomEvent (-> JsObject) (:features :js-ffi)
-        'ffi-event-result $ %{} 'CodeEntry (:doc |)
+        'ffi-event-result $ %{} 'CodeEntry
           :code $ quote $ defn ffi-event-result (event)
             let
                 target $ ffi/expect-object |event.target $ ffi/object-field |event event |target
               ffi/expect-string |event.target.result $ ffi/object-field |event.target target |result
-          :examples $ []
           :schema $ quote $ Fn JsObject (-> String) (:features :js-ffi)
-        'inline-file $ %{} 'CodeEntry (:doc |)
+        'inline-file $ %{} 'CodeEntry
           :code $ quote $ defmacro inline-file (path)
             let
                 p $ str path
               quasiquote $ include-text ~p
-          :examples $ []
           :schema $ quote $ Macro Syntax
             -> $ Expr String
-        'style-close $ %{} 'CodeEntry (:doc |)
+        'style-close $ %{} 'CodeEntry
           :code $ quote $ defstyle style-close
             {}
               |$0 $ {} (:position :absolute) (:top 16) (:right 16) (:color :red) (:font-size 20) (:font-weight 100) (:line-height |20px) (:cursor :pointer) (:opacity 0.6) (:transition-duration |200ms)
               |$0:hover $ {} $ :opacity 1
               |$0:active $ {} $ :transform "|scale(1.2)"
-          :examples $ []
           :schema $ quote String
-        'style-menu $ %{} 'CodeEntry (:doc |)
+        'style-menu $ %{} 'CodeEntry
           :code $ quote $ def style-menu
             {} (:position :fixed) (:bottom 40) (:border-radius |4px) (:right 8) (:width |60vw) (:height |70%)
               :background $ hsl 0 0 100 $ Some 0.94
-          :examples $ []
           :schema $ quote $ Map Tag respo.schema/CssValue
-        'style-navbar $ %{} 'CodeEntry (:doc |)
+        'style-navbar $ %{} 'CodeEntry
           :code $ quote $ def style-navbar
             merge ui/global $ {} (:position :absolute) (:bottom 0) (:right 0) (:border-radius |4px) (:padding "|8px 8px") (:max-width 240)
               :background-color $ hsl 0 0 100 $ Some 0.6
-          :examples $ []
           :schema $ quote $ Map Tag respo-ui.schema/StyleValue
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.comp.navbar
-          :require
-            respo.core :refer $ defcomp div <> input button img span
-            app.comp.kaleidoscope :refer $ file-image
-            respo.comp.space :refer $ =<
-            respo-ui.core :as ui
-            respo-ui.core :refer $ hsl
-            respo-md.comp.md :refer $ comp-md-block
-            respo.css :refer $ defstyle
-            js-ffi.contract :as ffi
-            js-ffi.browser :as browser
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.comp.navbar $ :require
+          respo.core :refer $ defcomp div <> input button img span
+          app.comp.kaleidoscope :refer $ file-image
+          respo.comp.space :refer $ =<
+          respo-ui.core :as ui
+          respo-ui.core :refer $ hsl
+          respo-md.comp.md :refer $ comp-md-block
+          respo.css :refer $ defstyle
+          js-ffi.contract :as ffi
+          js-ffi.browser :as browser
     'app.config $ %{} 'FileEntry
       :defs $ {}
-        'inline-shader $ %{} 'CodeEntry (:doc |)
+        'inline-shader $ %{} 'CodeEntry
           :code $ quote $ defmacro inline-shader (file)
             let
                 p $ str |shaders/ file
               quasiquote $ include-text ~p
-          :examples $ []
           :schema $ quote $ Macro Syntax
             -> $ Expr String
-        'site $ %{} 'CodeEntry (:doc |)
+        'site $ %{} 'CodeEntry
           :code $ quote $ def site
             {} (:dev-ui |http://localhost:8100/main.css) (:release-ui |http://cdn.tiye.me/favored-fonts/main.css) (:cdn-url |http://cdn.tiye.me/phlox/) (:title |Phlox) (:icon |http://cdn.tiye.me/logo/quamolit.png) (:storage-key |phlox)
-          :examples $ []
           :schema $ quote $ Map Tag String
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.config
-          :require $ |mobile-detect :default mobile-detect
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.config $ :require (|mobile-detect :default mobile-detect)
     'app.main $ %{} 'FileEntry
       :defs $ {}
-        'detect-mount-target $ %{} 'CodeEntry (:doc |)
+        'detect-mount-target $ %{} 'CodeEntry
           :code $ quote $ defn detect-mount-target ()
             .unwrap $ dom/query-selector |.dom-app
-          :examples $ []
           :schema $ quote $ Fn (-> respo.dom/DomElement) (:features :js-ffi)
-        'load-font! $ %{} 'CodeEntry (:doc |)
+        'load-font! $ %{} 'CodeEntry
           :code $ quote $ defn load-font! ()
             phlox.core/ffi-load-font $ calcit.js/new FontFaceObserver "|Josefin Sans"
-          :examples $ []
           :schema $ quote $ Fn (-> phlox.core/PromiseHost) (:features :js-ffi)
-        'main! $ %{} 'CodeEntry (:doc |)
+        'main! $ %{} 'CodeEntry
           :code $ quote $ defn main! ()
             if dev? $ calcit.js/load-console-formatter!
             set-on-change! render-app!
@@ -359,13 +334,11 @@
                 , &unit
             when mobile? (render-control!) (start-control-loop! 8 on-control-event)
             println "||App Started"
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'mount-target $ %{} 'CodeEntry (:doc |)
+        'mount-target $ %{} 'CodeEntry
           :code $ quote $ def mount-target (detect-mount-target)
-          :examples $ []
           :schema $ quote respo.dom/DomElement
-        'reload! $ %{} 'CodeEntry (:doc |)
+        'reload! $ %{} 'CodeEntry
           :code $ quote $ defn reload! ()
             let
                 hud-ok $ js-cast hud! $ Fn String String (-> Unit)
@@ -376,9 +349,8 @@
                   hud-ok |ok~ |Ok
                 hud-err |error build-errors
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'render-app! $ %{} 'CodeEntry (:doc |)
+        'render-app! $ %{} 'CodeEntry
           :code $ quote $ defn render-app! ()
             respo/render-with! mount-target
               fn () $ comp-navbar @*store
@@ -386,105 +358,90 @@
                 fn-type $ Fn schema/UiOp $ -> Unit
                 dispatch! op
             render! (comp-container @*store) app.store/dispatch-phlox! $ {}
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.main
-          :require (|pixi.js :as PIXI)
-            phlox.core :refer $ render! clear-phlox-caches! update-viewer! on-control-event
-            app.comp.container :refer $ comp-container
-            app.schema :as schema
-            phlox.config :refer $ dev? mobile?
-            app.updater :refer $ updater
-            |fontfaceobserver-es :default FontFaceObserver
-            |./calcit.build-errors :default build-errors
-            |bottom-tip :default hud!
-            touch-control.core :refer $ render-control! start-control-loop! replace-control-loop!
-            app.store :refer $ *store dispatch! set-on-change!
-            respo.core :as respo
-            app.comp.navbar :refer $ comp-navbar
-            respo.ffi.browser :as dom
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.main $ :require (|pixi.js :as PIXI)
+          phlox.core :refer $ render! clear-phlox-caches! update-viewer! on-control-event
+          app.comp.container :refer $ comp-container
+          app.schema :as schema
+          phlox.config :refer $ dev? mobile?
+          app.updater :refer $ updater
+          |fontfaceobserver-es :default FontFaceObserver
+          |./calcit.build-errors :default build-errors
+          |bottom-tip :default hud!
+          touch-control.core :refer $ render-control! start-control-loop! replace-control-loop!
+          app.store :refer $ *store dispatch! set-on-change!
+          respo.core :as respo
+          app.comp.navbar :refer $ comp-navbar
+          respo.ffi.browser :as dom
     'app.schema $ %{} 'FileEntry
       :defs $ {}
         'ControlNode $ %{} 'CodeEntry
           :doc "|A pointer value or a nested branch of the Phlox control tree."
           :code $ quote $ defunion ControlNode WidgetValue (Map respo.schema/CoordKey ControlNode)
-          :examples $ []
           :schema $ quote UnionDef
-        'KaleidoscopeState $ %{} 'CodeEntry (:doc |)
+        'KaleidoscopeState $ %{} 'CodeEntry
           :code $ quote $ defstruct KaleidoscopeState (:n Number) (:scale Number) (:parts Number) (:radius Number) (:regress Number) (:rotate Number) (:spin Number) (:shape-spin Number) (:move-x Number) (:skip Number)
             :shift $ List Number
             :spin-position $ List Number
             :shape-spin-position $ List Number
-          :examples $ []
           :schema $ quote StructDef
-        'Op $ %{} 'CodeEntry (:doc |)
+        'Op $ %{} 'CodeEntry
           :code $ quote $ defunion Op SketchOp UiOp
-          :examples $ []
           :schema $ quote UnionDef
-        'RenderControlNode $ %{} 'CodeEntry (:doc |)
+        'RenderControlNode $ %{} 'CodeEntry
           :code $ quote $ defunion RenderControlNode Bool Number (List respo.schema/CoordKey) (Map respo.schema/CoordKey app.schema/ControlNode)
-          :examples $ []
           :schema $ quote UnionDef
-        'SketchOp $ %{} 'CodeEntry (:doc |)
+        'SketchOp $ %{} 'CodeEntry
           :code $ quote $ defenum SketchOp (:set-sketch app.schema/KaleidoscopeState)
-          :examples $ []
           :schema $ quote EnumDef
-        'Store $ %{} 'CodeEntry (:doc |)
+        'Store $ %{} 'CodeEntry
           :code $ quote $ defstruct Store
             :controls $ Map respo.schema/CoordKey ControlNode
             :sketch app.schema/KaleidoscopeState
             :n Number
             :show-help? Bool
-          :examples $ []
           :schema $ quote StructDef
-        'UiOp $ %{} 'CodeEntry (:doc |)
+        'UiOp $ %{} 'CodeEntry
           :code $ quote $ defenum UiOp
             :states (List respo.schema/CoordKey) (Map Tag WidgetValue)
             :touch
             :toggle-help
-          :examples $ []
           :schema $ quote EnumDef
         'WidgetValue $ %{} 'CodeEntry
           :doc "|State fields emitted by the supported Phlox sliders and drag points."
           :code $ quote $ defunion WidgetValue Bool Number (List Number)
-          :examples $ []
           :schema $ quote UnionDef
-        'initial-sketch $ %{} 'CodeEntry (:doc |)
+        'initial-sketch $ %{} 'CodeEntry
           :code $ quote $ def initial-sketch
             KaleidoscopeState :n 1 :scale 0.5 :parts 2.5 :radius 0.4 :regress 1 :rotate
               noted "|bad name, it's skewing and ratating the reflection" 0
               , :spin (noted "|rotate background image" 0) :shape-spin (noted "|rotate whole scene" 0) :move-x (noted "|move shape horizontally" 0) :shift ([] 100 100) :spin-position ([] 200 -240) :shape-spin-position ([] 200 -120) :skip 0
-          :examples $ []
           :schema $ quote KaleidoscopeState
-        'store $ %{} 'CodeEntry (:doc |)
+        'store $ %{} 'CodeEntry
           :code $ quote $ def store
             Store :controls ({}) :sketch initial-sketch :n 0 :show-help? false
-          :examples $ []
           :schema $ quote Store
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.schema
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.schema
     'app.store $ %{} 'FileEntry
       :defs $ {}
-        '*on-change $ %{} 'CodeEntry (:doc |)
+        '*on-change $ %{} 'CodeEntry
           :code $ quote $ defref *on-change None
-          :examples $ []
           :schema $ quote $ Ref
             Option $ Fn (-> Unit) (:features :io :js-ffi :state)
-        '*store $ %{} 'CodeEntry (:doc |)
+        '*store $ %{} 'CodeEntry
           :code $ quote $ defref *store schema/store
-          :examples $ []
           :schema $ quote $ Ref schema/Store
-        'dispatch! $ %{} 'CodeEntry (:doc |)
+        'dispatch! $ %{} 'CodeEntry
           :code $ quote $ defn dispatch! (op)
             reset! *store $ updater @*store op
             match @*on-change
               (:some cb) (cb)
               (:none) &unit
             , &unit
-          :examples $ []
           :schema $ quote $ Fn schema/Op (-> Unit) (:features :io :js-ffi :state)
-        'dispatch-phlox! $ %{} 'CodeEntry (:doc |)
+        'dispatch-phlox! $ %{} 'CodeEntry
           :code $ quote $ defn dispatch-phlox! (op)
             match op
               (:states cursor value)
@@ -496,26 +453,23 @@
                   (:none) &unit
               _ $ do (eprintln "|Unknown rendering operation" op) &unit
             , &unit
-          :examples $ []
           :schema $ quote $ Fn phlox.schema/PhloxOp (-> Unit) (:features :io :js-ffi :state)
-        'set-on-change! $ %{} 'CodeEntry (:doc |)
+        'set-on-change! $ %{} 'CodeEntry
           :code $ quote $ defn set-on-change! (cb)
             reset! *on-change $ Some cb
             , &unit
-          :examples $ []
           :schema $ quote $ Fn
             Fn (-> Unit) (:features :io :js-ffi :state)
             -> Unit
             :features :state
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.store
-          :require
-            app.updater :refer $ updater
-            app.schema :as schema
-            phlox.config :refer $ dev? mobile?
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.store $ :require
+          app.updater :refer $ updater
+          app.schema :as schema
+          phlox.config :refer $ dev? mobile?
     'app.updater $ %{} 'FileEntry
       :defs $ {}
-        'assoc-control-tree $ %{} 'CodeEntry (:doc |)
+        'assoc-control-tree $ %{} 'CodeEntry
           :code $ quote $ defn assoc-control-tree (tree cursor data)
             match (first cursor)
               (:none) (assoc tree :data data)
@@ -528,10 +482,9 @@
                           _ $ {}
                       (:none) ({})
                   assoc tree head $ assoc-control-tree child (rest cursor) data
-          :examples $ []
           :schema $ quote $ Fn (Map respo.schema/CoordKey app.schema/ControlNode) (List respo.schema/CoordKey) (Map Tag app.schema/WidgetValue)
             -> $ Map respo.schema/CoordKey app.schema/ControlNode
-        'updater $ %{} 'CodeEntry (:doc |)
+        'updater $ %{} 'CodeEntry
           :code $ quote $ defn updater (store op)
             match op
               (app.schema/SketchOp drawing)
@@ -546,7 +499,6 @@
                     &struct:assoc store :show-help? $ not $ :show-help? store
                   (:states cursor data)
                     &struct:assoc store :controls $ assoc-control-tree (:controls store) cursor data
-          :examples $ []
           :schema $ quote $ Fn app.schema/Store app.schema/Op (-> app.schema/Store)
           :tests $ []
             %{} 'TestEntry (:name |routes-controls-and-help)
@@ -586,5 +538,5 @@
                         {} $ :dragging? true
                     , :kaleidoscope
                   Map respo.schema/CoordKey app.schema/RenderControlNode
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.updater
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.updater
