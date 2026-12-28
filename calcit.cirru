@@ -3,21 +3,22 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |app
   :entries $ {} $ :default
-    {} (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
-      :modules $ [] |respo.calcit/ |respo-ui.calcit/ |phlox/ |touch-control/ |respo-markdown.calcit/ |js-ffi/
+    {} (:init-fn 'app.main/main!) (:reload-fn 'app.main/reload!) (:target :browser)
+      :modules $ [] |touch-control/
       :type-slots $ {} $ :dispatch-op 'app.schema/UiOp
   :files $ {}
     'app.comp.container $ %{} 'FileEntry
       :defs $ {} $ 'comp-container
         %{} 'CodeEntry
           :code $ quote $ defn comp-container (store)
-            container
-              {} $ :position $ [] -200 -100
-              comp-kaleidoscope
-                decode-map-as
-                  >> (:controls store) :kaleidoscope
-                  Map respo.schema/CoordKey app.schema/RenderControlNode
-                :sketch store
+            ->
+              container ({})
+                comp-kaleidoscope
+                  decode-map-as
+                    >> (:controls store) :kaleidoscope
+                    Map respo.schema/CoordKey app.schema/RenderControlNode
+                  :sketch store
+              .at -200 -100
           :schema $ quote $ Fn app.schema/Store (-> phlox.schema/PhloxElement) (:features :io :js-ffi :state)
       :ns $ %{} 'NsEntry $ :code
         quote $ ns app.comp.container $ :require
@@ -355,7 +356,7 @@
             respo/render-with! mount-target
               fn () $ comp-navbar @*store
               fn (op)
-                fn-type $ Fn schema/UiOp $ -> Unit
+                fn-type $ Fn schema/UiOp (-> Unit) (:features :io :state)
                 dispatch! op
             render! (comp-container @*store) app.store/dispatch-phlox! $ {}
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)

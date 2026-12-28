@@ -12,15 +12,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@calcit/procs@npm:0.76.0":
-  version: 0.76.0
-  resolution: "@calcit/procs@npm:0.76.0"
+"@calcit/procs@npm:0.80.7":
+  version: 0.80.7
+  resolution: "@calcit/procs@npm:0.80.7"
   dependencies:
     "@calcit/finger-vec": "npm:0.1.1"
     "@calcit/ternary-tree": "npm:0.0.26"
     "@cirru/parser.ts": "npm:0.0.10"
     "@cirru/writer.ts": "npm:^0.1.9"
-  checksum: 10c0/8fa8639fb42e5bd17cf87358a7b7f342b7054b6d7455b74876c659048dc2540d0ccffa82680a667b79243c1f7b42da47d8db2d26383ba6cd07c5459af538ae9f
+  checksum: 10c0/63afb1acc50e4fcb19703923428db79f049c3cef37d4eb83b53d2f7e908a1a06a1b8aa8c4e7739ce4fd7a30418193371d53e74ce3eb3ffba89e24f02c6c6ab91
   languageName: node
   linkType: hard
 
@@ -706,10 +706,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"copy-text-to-clipboard@npm:^3.2.0":
-  version: 3.2.0
-  resolution: "copy-text-to-clipboard@npm:3.2.0"
-  checksum: 10c0/d60fdadc59d526e19d56ad23cec2b292d33c771a5091621bd322d138804edd3c10eb2367d46ec71b39f5f7f7116a2910b332281aeb36a5b679199d746a8a5381
+"copy-text-to-clipboard@npm:^3.2.2":
+  version: 3.2.2
+  resolution: "copy-text-to-clipboard@npm:3.2.2"
+  checksum: 10c0/451796734a380f7da7b0af27c4d94e449719d3a2f2170e99c7e46eeee54cf3c4b4fdeabc185f6d6e8cbdf932e350831d05e8387c4bae8dcedb7fb961c600ddd4
   languageName: node
   linkType: hard
 
@@ -1449,12 +1449,12 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "root-workspace-0b6124@workspace:."
   dependencies:
-    "@calcit/procs": "npm:0.76.0"
+    "@calcit/procs": "npm:0.80.7"
     "@quamolit/phlox-utils": "npm:^0.0.2"
     "@quamolit/touch-control": "npm:^0.0.13"
     bottom-tip: "npm:^0.1.5"
     cirru-color: "npm:^0.2.4"
-    copy-text-to-clipboard: "npm:^3.2.0"
+    copy-text-to-clipboard: "npm:^3.2.2"
     dayjs: "npm:^1.11.20"
     fontfaceobserver-es: "npm:^3.3.3"
     hsluv: "npm:^1.0.0"
